@@ -44,17 +44,21 @@ body.cine button,body.cine #spd,body.cine #sc,body.cine #nm,body.cine #set,body.
 #nm{bottom:calc(env(safe-area-inset-bottom,0px) + 34px)}
 #nbtn{bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
 #set{max-height:84vh;overflow-y:auto}#cnt{display:flex;gap:6px;align-items:center;direction:ltr}#cnt span{flex:1;direction:rtl;font-size:13px}#res{position:fixed;z-index:4;left:50%;top:38%;transform:translate(-50%,-50%);width:min(280px,82vw);padding:16px;text-align:center;direction:rtl;background:#140f1ce6;border:1px solid #ffffff45;border-radius:22px;display:flex;flex-direction:column;gap:10px}#res[hidden]{display:none}
+
+#keysHint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 13px;border-radius:10px;background:#0009;border:1px solid #ffffff35;font-size:12px;direction:rtl;color:#fff;pointer-events:none;white-space:nowrap}
+@media (min-width:800px) and (pointer:fine){#bot,#nbtn{display:none!important}#spd{bottom:14px!important;font-size:20px!important}#nm{bottom:48px!important}#keysHint{display:block}#top{padding:12px 18px}#top button{padding:10px 16px}}
+@media (max-width:799px){#keysHint{display:none}}
 </style>
 </head>
 <body>
-<div class="bar" id="top"><button id="env">محیط: بزرگراه</button><button id="cine">سینمایی</button><span><button id="cam">دوربین</button> <button id="gear" aria-label="تنظیمات">⚙</button></span></div>
+<div class="bar" id="top"><button id="env">محیط: بزرگراه</button><button id="cine">سینمایی</button><span><button id="fs">تمام‌صفحه</button><button id="cam">دوربین</button> <button id="gear" aria-label="تنظیمات">⚙</button></span></div>
 <div id="res" hidden><b id="resT"></b><button id="again">مسابقهٔ دوباره</button><button id="resX">ادامهٔ رانندگی</button></div>
 <div id="set" hidden><b>تنظیمات</b>
 <button id="mode">حالت: عادی</button><div id="cnt"><button id="less">−</button><span id="num">مسابقه‌دهنده‌ها: ۴</span><button id="more">+</button></div><button id="diff">سختی مسابقه: متوسط</button><button id="soft">فرمان نرم: روشن</button><button id="map"></button>
 <button id="unl">نیترو بی‌نهایت: خاموش</button><button id="snd">صدا: روشن</button>
 <div id="stg"><button id="prev">−</button><div id="name"></div><button id="next">+</button></div>
 <small>Porsche model: Ddiaz Design (Sketchfab)</small><button id="close">بستن</button></div>
-<div id="spd"></div>
+<div id="keysHint">حرکت: WASD یا کلیدهای جهت‌دار  |  نیترو: Space یا Shift</div><div id="spd"></div>
 <div id="sc">امتیاز: ۰</div>
 <div id="nm"><i></i></div><button id="nbtn" data-k="n">نیترو</button>
 <div class="bar" id="bot"><span><button data-k="l" aria-label="چپ"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button> <button data-k="r" aria-label="راست"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></span><span><button data-k="b">ترمز</button> <button data-k="g">گاز</button></span></div>
@@ -290,9 +294,12 @@ addEventListener('resize',resize);
 /* controls */
 const K={};
 for(const b of document.querySelectorAll('[data-k]')){const set=v=>e=>{e.preventDefault();K[b.dataset.k]=v};b.onpointerdown=set(1);b.onpointerup=b.onpointercancel=b.onpointerleave=set(0);b.oncontextmenu=e=>e.preventDefault()}
-const keys={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'g',ArrowDown:'b',Shift:'n'};
-onkeydown=e=>{if(keys[e.key])K[keys[e.key]]=1};onkeyup=e=>{if(keys[e.key])K[keys[e.key]]=0};
+const keys={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'g',ArrowDown:'b',a:'l',A:'l',d:'r',D:'r',w:'g',W:'g',s:'b',S:'b',Shift:'n',' ':'n',Spacebar:'n'};
+onkeydown=e=>{const k=keys[e.key];if(k){K[k]=1;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault()}};
+onkeyup=e=>{const k=keys[e.key];if(k)K[k]=0};
+addEventListener('blur',()=>{for(const k in K)K[k]=0});
 let unl=false,cine=0,saved,score=0,pop,nitro=0,boost=false,nit=0,view=0,speed=0,x=0,last=performance.now(),slow=0,dist=0;
+$('fs').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
 $('gear').onclick=()=>$('set').hidden=!$('set').hidden;$('close').onclick=()=>$('set').hidden=true;
 $('unl').onclick=()=>{unl=!unl;$('unl').textContent='نیترو بی‌نهایت: '+(unl?'روشن':'خاموش');if(unl){saved={n:nitro};nitro=1}else{nitro=saved.n;boost=false}
  $('sc').textContent=unl?'امتیاز ثبت نمی‌شود':'امتیاز: '+score.toLocaleString('fa')};
