@@ -45,8 +45,8 @@ body.cine button,body.cine #spd,body.cine #sc,body.cine #nm,body.cine #set,body.
 #nbtn{bottom:calc(env(safe-area-inset-bottom,0px) + 140px)}
 #set{max-height:84vh;overflow-y:auto}#cnt{display:flex;gap:6px;align-items:center;direction:ltr}#cnt span{flex:1;direction:rtl;font-size:13px}#res{position:fixed;z-index:4;left:50%;top:38%;transform:translate(-50%,-50%);width:min(280px,82vw);padding:16px;text-align:center;direction:rtl;background:#140f1ce6;border:1px solid #ffffff45;border-radius:22px;display:flex;flex-direction:column;gap:10px}#res[hidden]{display:none}
 
-#keysHint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 13px;border-radius:10px;background:#0009;border:1px solid #ffffff35;font-size:12px;direction:rtl;color:#fff;pointer-events:none;white-space:nowrap}
-@media (min-width:800px) and (pointer:fine){#bot,#nbtn{display:none!important}#spd{bottom:14px!important;font-size:20px!important}#nm{bottom:48px!important}#keysHint{display:block}#top{padding:12px 18px}#top button{padding:10px 16px}}
+#keysHint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 13px;border-radius:10px;background:#0009;border:1px solid #ffffff35;font-size:12px;direction:rtl;color:#fff;pointer-events:none;white-space:nowrap;z-index:20}
+@media (min-width:800px) and (pointer:fine){#bot,#nbtn{display:none!important}#keysHint{display:block}#top{padding:12px 18px}#top button{padding:10px 16px}}
 @media (max-width:799px){#keysHint{display:none}}
 </style>
 </head>
@@ -58,7 +58,7 @@ body.cine button,body.cine #spd,body.cine #sc,body.cine #nm,body.cine #set,body.
 <button id="unl">نیترو بی‌نهایت: خاموش</button><button id="snd">صدا: روشن</button>
 <div id="stg"><button id="prev">−</button><div id="name"></div><button id="next">+</button></div>
 <small>Porsche model: Ddiaz Design (Sketchfab)</small><button id="close">بستن</button></div>
-<div id="keysHint">حرکت: WASD یا کلیدهای جهت‌دار  |  نیترو: Space یا Shift</div><div id="spd"></div>
+<div id="keysHint">حرکت: WASD یا کلیدهای جهت‌دار | نیترو: Space یا Shift</div><div id="spd"></div>
 <div id="sc">امتیاز: ۰</div>
 <div id="nm"><i></i></div><button id="nbtn" data-k="n">نیترو</button>
 <div class="bar" id="bot"><span><button data-k="l" aria-label="چپ"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button> <button data-k="r" aria-label="راست"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></span><span><button data-k="b">ترمز</button> <button data-k="g">گاز</button></span></div>
@@ -119,7 +119,7 @@ sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-20,righ
 const paint=new T.MeshPhysicalMaterial({color:0xc40000,metalness:.2,roughness:.3,side:T.DoubleSide});
 const glass=new T.MeshPhysicalMaterial({color:0x1d3347,metalness:.6,roughness:.08,transparent:true,opacity:.38,depthWrite:false,side:T.DoubleSide});
 const std=(color,o)=>new T.MeshStandardMaterial(Object.assign({color,roughness:.5},o));
-const chrome=std(0xcccccc,{metalness:1,roughness:.2}),head=std(0xffffff,{emissive:0xfff2d0}),tail=std(0x550000,{emissive:0xff1010});
+const chromeMat=std(0xcccccc,{metalness:1,roughness:.2}),head=std(0xffffff,{emissive:0xfff2d0}),tail=std(0x550000,{emissive:0xff1010});
 const glow={value:0};
 const vc=new T.MeshStandardMaterial({vertexColors:true,roughness:.45,metalness:.2,side:T.DoubleSide});
 vc.onBeforeCompile=s=>{s.uniforms.glow=glow;s.uniforms.uD=bend;s.fragmentShader='uniform float glow;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor.rgb*glow*step(.3,vColor.r)*step(vColor.g,.04)*step(vColor.b,.04);')};
@@ -152,8 +152,8 @@ function merge(list,parent){const by=new Map();for(const [g,m,x=0,y=0,z=0,rx=0,r
 function side(pts,width){const sh=new T.Shape();sh.moveTo(...pts[0]);for(const q of pts.slice(1))q.length===2?sh.lineTo(...q):q.length===4?sh.quadraticCurveTo(...q):sh.absarc(q[0],q[1],q[2],Math.PI,0,true);
  const g=new T.ExtrudeGeometry(sh,{depth:width,bevelThickness:.1,bevelSize:.06,bevelSegments:4,curveSegments:20});g.translate(0,0,-width/2);g.rotateY(Math.PI/2);return g}
 const B=(w,h,d)=>new T.BoxGeometry(w,h,d);
-const wheelParts=(()=>{const L=[[new T.TorusGeometry(.26,.11,12,28),dark,0,0,0,0,Math.PI/2],[new T.TorusGeometry(.23,.025,8,28),chrome,.11,0,0,0,Math.PI/2],[new T.CylinderGeometry(.22,.22,.08,24).rotateZ(Math.PI/2),dark],[new T.CylinderGeometry(.07,.07,.06,16).rotateZ(Math.PI/2),chrome,.11]];
- for(let i=0;i<5;i++)for(const d of[-.11,.11]){const g=B(.035,.2,.035);g.translate(0,.13,0);L.push([g,chrome,.09,0,0,i*Math.PI*.4+d])}const h=new T.Group();merge(L,h);return h})();
+const wheelParts=(()=>{const L=[[new T.TorusGeometry(.26,.11,12,28),dark,0,0,0,0,Math.PI/2],[new T.TorusGeometry(.23,.025,8,28),chromeMat,.11,0,0,0,Math.PI/2],[new T.CylinderGeometry(.22,.22,.08,24).rotateZ(Math.PI/2),dark],[new T.CylinderGeometry(.07,.07,.06,16).rotateZ(Math.PI/2),chromeMat,.11]];
+ for(let i=0;i<5;i++)for(const d of[-.11,.11]){const g=B(.035,.2,.035);g.translate(0,.13,0);L.push([g,chromeMat,.09,0,0,i*Math.PI*.4+d])}const h=new T.Group();merge(L,h);return h})();
 const TYPES=[{c:[[-1.45,.98],[-.8,1.43],[.3,1.43],[1.05,.95]],roof:[-.82,.32,1.49]},
  {c:[[-2.12,.98],[-1.95,1.68],[.3,1.68],[1,.95]],roof:[-1.97,.32,1.74]},
  {c:[[-2.08,.98],[-1.5,1.47],[.22,1.47],[1.05,.95]],roof:[-1.52,.24,1.53]}];
@@ -163,10 +163,10 @@ function makeTraffic(type,paintM){const t=TYPES[type],g=new T.Group(),L=[];
  for(const x of[-.8,.8]){for(const [u,v] of[[t.c[0],t.c[1]],[t.c[3],t.c[2]]]){const du=v[0]-u[0],dy=v[1]-u[1];L.push([B(.08,.09,Math.hypot(du,dy)),paintM,x,(u[1]+v[1])/2,-(u[0]+v[0])/2,Math.atan2(dy,du)])}
   L.push([B(.08,h-.98,.11),dark,x,(h+.98)/2,.25]);
   const m=new T.SphereGeometry(.12,16,10);m.scale(1.3,.8,.75);L.push([m,paintM,x*1.24,1.06,-.8],[B(.2,.04,.06),dark,x*1.1,1,-.8]);
-  L.push([B(.02,.6,.015),dark,x*1.2,.68,-.62],[B(.02,.6,.015),dark,x*1.2,.68,.55],[B(.03,.035,.16),chrome,x*1.21,.84,-.1],[B(.03,.035,.16),chrome,x*1.21,.84,.9],[B(.06,.12,1.75),dark,x*1.16,.34,0]);
+  L.push([B(.02,.6,.015),dark,x*1.2,.68,-.62],[B(.02,.6,.015),dark,x*1.2,.68,.55],[B(.03,.035,.16),chromeMat,x*1.21,.84,-.1],[B(.03,.035,.16),chromeMat,x*1.21,.84,.9],[B(.06,.12,1.75),dark,x*1.16,.34,0]);
   const e=new T.SphereGeometry(.14,18,12);e.scale(1.6,.6,.6);L.push([e,head,x*.75,.74,-2.3]);L.push([B(.46,.12,.08),tail,x*.77,.82,2.34])}
- L.push([B(.8,.2,.08),dark,0,.62,-2.36],[B(1.72,.18,.2),dark,0,.4,-2.26],[B(1.72,.2,.2),dark,0,.42,2.27],[B(.5,.12,.03),chrome,0,.62,2.37],[B(.5,.11,.03),chrome,0,.43,-2.37]);
- for(const y of[.57,.62,.67])L.push([B(.74,.012,.02),chrome,0,y,-2.405]);
+ L.push([B(.8,.2,.08),dark,0,.62,-2.36],[B(1.72,.18,.2),dark,0,.4,-2.26],[B(1.72,.2,.2),dark,0,.42,2.27],[B(.5,.12,.03),chromeMat,0,.62,2.37],[B(.5,.11,.03),chromeMat,0,.43,-2.37]);
+ for(const y of[.57,.62,.67])L.push([B(.74,.012,.02),chromeMat,0,y,-2.405]);
  merge(L,g);g.userData.wheels=[];
  for(const x of[-.86,.86])for(const z of[-1.35,1.35]){const hold=new T.Group(),sp=new T.Group(),w=wheelParts.clone();hold.position.set(x,.37,z);hold.rotation.y=Math.PI;w.rotation.y=x>0?Math.PI:0;sp.add(w);hold.add(sp);g.add(hold);g.userData.wheels.push({sp})}
  return g}
@@ -267,7 +267,7 @@ function apply(){const s=stage;
   carAO.visible=s>3;world.traverse(o=>{if(o.userData.ao)o.visible=s>3});
  sun.castShadow=s>4;
  for(const m of[paint]){m.clearcoat=s>6?1:0;m.clearcoatRoughness=.04}
- for(const m of[paint,glass,chrome,vc,tint]){m.envMap=envRT.texture;m.envMapIntensity=s>6?1:.45;m.needsUpdate=true}
+ for(const m of[paint,glass,chromeMat,vc,tint]){m.envMap=envRT.texture;m.envMapIntensity=s>6?1:.45;m.needsUpdate=true}
 paint.envMapIntensity=.45;
  wet.wetK.value=s>7?1:0;
  head.emissiveIntensity=tail.emissiveIntensity=lamp.emissiveIntensity=bld.emissiveIntensity=s>10?3:.6;glow.value=s>10?3:.4}
@@ -299,8 +299,7 @@ onkeydown=e=>{const k=keys[e.key];if(k){K[k]=1;if(['ArrowLeft','ArrowRight','Arr
 onkeyup=e=>{const k=keys[e.key];if(k)K[k]=0};
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 let unl=false,cine=0,saved,score=0,pop,nitro=0,boost=false,nit=0,view=0,speed=0,x=0,last=performance.now(),slow=0,dist=0;
-$('fs').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}};
-$('gear').onclick=()=>$('set').hidden=!$('set').hidden;$('close').onclick=()=>$('set').hidden=true;
+$('fs').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}};$('gear').onclick=()=>$('set').hidden=!$('set').hidden;$('close').onclick=()=>$('set').hidden=true;
 $('unl').onclick=()=>{unl=!unl;$('unl').textContent='نیترو بی‌نهایت: '+(unl?'روشن':'خاموش');if(unl){saved={n:nitro};nitro=1}else{nitro=saved.n;boost=false}
  $('sc').textContent=unl?'امتیاز ثبت نمی‌شود':'امتیاز: '+score.toLocaleString('fa')};
 $('cine').onclick=()=>{if(cine>0||mode>1)return;cine=8;saved={...saved,speed,nitro,view};view=0;pit=0;drag=null;for(const k in K)K[k]=0;$('set').hidden=true;document.body.classList.add('cine')};
